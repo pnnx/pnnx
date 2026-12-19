@@ -57,6 +57,8 @@ jobs:
           pip install -r requirements.txt &&
           patch --batch --fuzz=0 -p1 -i /project/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-disable-onnx.patch &&
           patch --batch --fuzz=0 -p1 -i /project/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-minimal-build.patch &&
+          patch --batch --fuzz=0 -p1 -i /project/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-fix-mobile-build.patch &&
+          patch --batch --fuzz=0 -p1 -i /project/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-revert-nativert-api.patch &&
           patch --batch --fuzz=0 -p1 -i /project/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-no-link-system-lib.patch &&
           patch --batch --fuzz=0 -p1 -i /project/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-set-python-executable.patch &&
           mkdir -p build && cd build &&
@@ -209,6 +211,8 @@ jobs:
           pip install -r requirements.txt &&
           patch --batch --fuzz=0 -p1 -i /project/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-disable-onnx.patch &&
           patch --batch --fuzz=0 -p1 -i /project/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-minimal-build.patch &&
+          patch --batch --fuzz=0 -p1 -i /project/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-fix-mobile-build.patch &&
+          patch --batch --fuzz=0 -p1 -i /project/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-revert-nativert-api.patch &&
           patch --batch --fuzz=0 -p1 -i /project/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-no-link-system-lib.patch &&
           patch --batch --fuzz=0 -p1 -i /project/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-set-python-executable.patch &&
           patch --batch --fuzz=0 -p1 -i /project/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-no-arm64-sleef.patch &&
@@ -328,6 +332,8 @@ jobs:
         pip3 install -r requirements.txt
         patch --batch --fuzz=0 -p1 -i $GITHUB_WORKSPACE/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-disable-onnx.patch
         patch --batch --fuzz=0 -p1 -i $GITHUB_WORKSPACE/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-minimal-build.patch
+        patch --batch --fuzz=0 -p1 -i $GITHUB_WORKSPACE/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-fix-mobile-build.patch
+        patch --batch --fuzz=0 -p1 -i $GITHUB_WORKSPACE/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-revert-nativert-api.patch
         patch --batch --fuzz=0 -p1 -i $GITHUB_WORKSPACE/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-no-link-system-lib.patch
         mkdir -p build; cd build
         cmake -DCMAKE_INSTALL_PREFIX="$GITHUB_WORKSPACE/libtorch" -DCMAKE_BUILD_TYPE=MinSizeRel -DBUILD_SHARED_LIBS=OFF \
@@ -430,6 +436,8 @@ jobs:
         pip3 install -r requirements.txt
         patch --batch --fuzz=0 -p1 -i $GITHUB_WORKSPACE/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-disable-onnx.patch
         patch --batch --fuzz=0 -p1 -i $GITHUB_WORKSPACE/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-minimal-build.patch
+        patch --batch --fuzz=0 -p1 -i $GITHUB_WORKSPACE/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-fix-mobile-build.patch
+        patch --batch --fuzz=0 -p1 -i $GITHUB_WORKSPACE/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-revert-nativert-api.patch
         patch --batch --fuzz=0 -p1 -i $GITHUB_WORKSPACE/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-no-link-system-lib.patch
         patch --batch --fuzz=0 -p1 -i $GITHUB_WORKSPACE/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-set-python-executable.patch
         patch --batch --fuzz=0 -p1 -i $GITHUB_WORKSPACE/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-no-arm64-sleef.patch
@@ -539,6 +547,10 @@ jobs:
         & "C:\Program Files\Git\usr\bin\patch.exe" --batch --fuzz=0 -p1 -i $env:GITHUB_WORKSPACE\pnnx-patches\pytorch-v${{ env.LIBTORCH_VERSION }}-disable-onnx.patch
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         & "C:\Program Files\Git\usr\bin\patch.exe" --batch --fuzz=0 -p1 -i $env:GITHUB_WORKSPACE\pnnx-patches\pytorch-v${{ env.LIBTORCH_VERSION }}-minimal-build.patch
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        & "C:\Program Files\Git\usr\bin\patch.exe" --batch --fuzz=0 -p1 -i $env:GITHUB_WORKSPACE\pnnx-patches\pytorch-v${{ env.LIBTORCH_VERSION }}-fix-mobile-build.patch
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        & "C:\Program Files\Git\usr\bin\patch.exe" --batch --fuzz=0 -p1 -i $env:GITHUB_WORKSPACE\pnnx-patches\pytorch-v${{ env.LIBTORCH_VERSION }}-revert-nativert-api.patch
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         & "C:\Program Files\Git\usr\bin\patch.exe" --batch --fuzz=0 -p1 -i $env:GITHUB_WORKSPACE\pnnx-patches\pytorch-v${{ env.LIBTORCH_VERSION }}-no-link-system-lib.patch
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
