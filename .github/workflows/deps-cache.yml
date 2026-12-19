@@ -54,6 +54,7 @@ jobs:
           export PATH=/opt/python/cp311-cp311/bin:$PATH &&
           pip install -r requirements.txt &&
           patch --batch --fuzz=0 -p1 -i /project/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-disable-onnx.patch &&
+          patch --batch --fuzz=0 -p1 -i /project/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-minimal-build.patch &&
           patch --batch --fuzz=0 -p1 -i /project/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-no-link-system-lib.patch &&
           patch --batch --fuzz=0 -p1 -i /project/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-set-python-executable.patch &&
           mkdir -p build && cd build &&
@@ -67,6 +68,8 @@ jobs:
               -DBLAS=Eigen
               -DCMAKE_DISABLE_FIND_PACKAGE_BLAS=ON
               -DCMAKE_DISABLE_FIND_PACKAGE_LAPACK=ON
+              -DINTERN_BUILD_MOBILE=ON
+              -DINTERN_DISABLE_AUTOGRAD=ON
               -DINTERN_DISABLE_ONNX=ON
               -DUSE_CUDA=OFF
               -DUSE_DISTRIBUTED=OFF
@@ -203,6 +206,7 @@ jobs:
           export PATH=/opt/python/cp311-cp311/bin:$PATH &&
           pip install -r requirements.txt &&
           patch --batch --fuzz=0 -p1 -i /project/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-disable-onnx.patch &&
+          patch --batch --fuzz=0 -p1 -i /project/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-minimal-build.patch &&
           patch --batch --fuzz=0 -p1 -i /project/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-no-link-system-lib.patch &&
           patch --batch --fuzz=0 -p1 -i /project/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-set-python-executable.patch &&
           patch --batch --fuzz=0 -p1 -i /project/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-no-arm64-sleef.patch &&
@@ -219,6 +223,8 @@ jobs:
               -DBLAS=Eigen
               -DCMAKE_DISABLE_FIND_PACKAGE_BLAS=ON
               -DCMAKE_DISABLE_FIND_PACKAGE_LAPACK=ON
+              -DINTERN_BUILD_MOBILE=ON
+              -DINTERN_DISABLE_AUTOGRAD=ON
               -DINTERN_DISABLE_ONNX=ON
               -DUSE_CUDA=OFF
               -DUSE_DISTRIBUTED=OFF
@@ -319,6 +325,7 @@ jobs:
         cd pytorch-v${{ env.LIBTORCH_VERSION }}
         pip3 install -r requirements.txt
         patch --batch --fuzz=0 -p1 -i $GITHUB_WORKSPACE/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-disable-onnx.patch
+        patch --batch --fuzz=0 -p1 -i $GITHUB_WORKSPACE/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-minimal-build.patch
         patch --batch --fuzz=0 -p1 -i $GITHUB_WORKSPACE/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-no-link-system-lib.patch
         mkdir -p build; cd build
         cmake -DCMAKE_INSTALL_PREFIX="$GITHUB_WORKSPACE/libtorch" -DCMAKE_BUILD_TYPE=MinSizeRel -DBUILD_SHARED_LIBS=OFF \
@@ -331,6 +338,8 @@ jobs:
             -DBLAS=Eigen \
             -DCMAKE_DISABLE_FIND_PACKAGE_BLAS=ON \
             -DCMAKE_DISABLE_FIND_PACKAGE_LAPACK=ON \
+            -DINTERN_BUILD_MOBILE=ON \
+            -DINTERN_DISABLE_AUTOGRAD=ON \
             -DINTERN_DISABLE_ONNX=ON \
             -DUSE_CUDA=OFF \
             -DUSE_DISTRIBUTED=OFF \
@@ -418,6 +427,7 @@ jobs:
         cd pytorch-v${{ env.LIBTORCH_VERSION }}
         pip3 install -r requirements.txt
         patch --batch --fuzz=0 -p1 -i $GITHUB_WORKSPACE/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-disable-onnx.patch
+        patch --batch --fuzz=0 -p1 -i $GITHUB_WORKSPACE/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-minimal-build.patch
         patch --batch --fuzz=0 -p1 -i $GITHUB_WORKSPACE/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-no-link-system-lib.patch
         patch --batch --fuzz=0 -p1 -i $GITHUB_WORKSPACE/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-set-python-executable.patch
         patch --batch --fuzz=0 -p1 -i $GITHUB_WORKSPACE/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-no-arm64-sleef.patch
@@ -433,6 +443,8 @@ jobs:
             -DBLAS=Eigen \
             -DCMAKE_DISABLE_FIND_PACKAGE_BLAS=ON \
             -DCMAKE_DISABLE_FIND_PACKAGE_LAPACK=ON \
+            -DINTERN_BUILD_MOBILE=ON \
+            -DINTERN_DISABLE_AUTOGRAD=ON \
             -DINTERN_DISABLE_ONNX=ON \
             -DUSE_CUDA=OFF \
             -DUSE_DISTRIBUTED=OFF \
@@ -524,6 +536,8 @@ jobs:
         pip3 install -r requirements.txt
         & "C:\Program Files\Git\usr\bin\patch.exe" --batch --fuzz=0 -p1 -i $env:GITHUB_WORKSPACE\pnnx-patches\pytorch-v${{ env.LIBTORCH_VERSION }}-disable-onnx.patch
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        & "C:\Program Files\Git\usr\bin\patch.exe" --batch --fuzz=0 -p1 -i $env:GITHUB_WORKSPACE\pnnx-patches\pytorch-v${{ env.LIBTORCH_VERSION }}-minimal-build.patch
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         & "C:\Program Files\Git\usr\bin\patch.exe" --batch --fuzz=0 -p1 -i $env:GITHUB_WORKSPACE\pnnx-patches\pytorch-v${{ env.LIBTORCH_VERSION }}-no-link-system-lib.patch
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         & "C:\Program Files\Git\usr\bin\patch.exe" --batch --fuzz=0 -p1 -i $env:GITHUB_WORKSPACE\pnnx-patches\pytorch-v${{ env.LIBTORCH_VERSION }}-set-python-executable.patch
@@ -541,6 +555,8 @@ jobs:
             -DBLAS=Eigen `
             -DCMAKE_DISABLE_FIND_PACKAGE_BLAS=ON `
             -DCMAKE_DISABLE_FIND_PACKAGE_LAPACK=ON `
+            -DINTERN_BUILD_MOBILE=ON `
+            -DINTERN_DISABLE_AUTOGRAD=ON `
             -DINTERN_DISABLE_ONNX=ON `
             -DUSE_CUDA=OFF `
             -DUSE_DISTRIBUTED=OFF `
