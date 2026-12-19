@@ -1,11 +1,10 @@
-diff -Nuarp pytorch-v2.15.0.orig/CMakeLists.txt pytorch-v2.15.0/CMakeLists.txt
---- pytorch-v2.15.0.orig/CMakeLists.txt
-+++ pytorch-v2.15.0/CMakeLists.txt
-@@ -1215,21 +1215,6 @@
- if(USE_PYTORCH_QNNPACK)
+diff -Nuarp pytorch-v2.16.0.orig/CMakeLists.txt pytorch-v2.16.0/CMakeLists.txt
+--- pytorch-v2.16.0.orig/CMakeLists.txt
++++ pytorch-v2.16.0/CMakeLists.txt
+@@ -1129,21 +1129,6 @@ if(USE_PYTORCH_QNNPACK)
    string(APPEND CMAKE_CXX_FLAGS " -DUSE_PYTORCH_QNNPACK")
  endif()
--
+ 
 -# Enable sleef on macOS with Apple silicon by default
 -if((${CMAKE_SYSTEM_NAME} STREQUAL "Darwin") AND ("${CMAKE_SYSTEM_PROCESSOR}" STREQUAL "arm64"))
 -  message(STATUS "Running on macOS with Apple silicon")
@@ -20,13 +19,14 @@ diff -Nuarp pytorch-v2.15.0.orig/CMakeLists.txt pytorch-v2.15.0/CMakeLists.txt
 -  add_compile_definitions(AT_BUILD_ARM_VEC256_WITH_SLEEF)
 -endif()
 -
- 
+-
  if(USE_XNNPACK)
    string(APPEND CMAKE_CXX_FLAGS " -DUSE_XNNPACK")
-diff -Nuarp pytorch-v2.15.0.orig/torch/_inductor/cpu_vec_isa.py pytorch-v2.15.0/torch/_inductor/cpu_vec_isa.py
---- pytorch-v2.15.0.orig/torch/_inductor/cpu_vec_isa.py
-+++ pytorch-v2.15.0/torch/_inductor/cpu_vec_isa.py
-@@ -245,7 +245,7 @@
+ endif()
+diff -Nuarp pytorch-v2.16.0.orig/torch/_inductor/cpu_vec_isa.py pytorch-v2.16.0/torch/_inductor/cpu_vec_isa.py
+--- pytorch-v2.16.0.orig/torch/_inductor/cpu_vec_isa.py
++++ pytorch-v2.16.0/torch/_inductor/cpu_vec_isa.py
+@@ -245,7 +245,7 @@ except OSError:
  @dataclasses.dataclass
  class VecNEON(VecISA):
      _bit_width = 128  # This is required to leverage the compute implemented in aten/src/ATen/cpu/vec/vec128/vec128_float_neon.h
@@ -35,7 +35,7 @@ diff -Nuarp pytorch-v2.15.0.orig/torch/_inductor/cpu_vec_isa.py pytorch-v2.15.0/
      _arch_flags = ""  # Unused
      _dtype_nelements = {torch.float: 4, torch.bfloat16: 8, torch.float16: 8}
  
-@@ -271,7 +271,6 @@
+@@ -271,7 +271,6 @@ class VecSVE(VecISA):
          self._macro = [
              "CPU_CAPABILITY_SVE",
              f"CPU_CAPABILITY_SVE{self._bit_width}",

@@ -144,6 +144,10 @@ cmake --build . --config Release --target install
 
 # How to use pnnx
 
+PyTorch 2.16 removed `torch.jit.trace`, which `pnnx.export()` uses internally.
+Use PyTorch 2.15 or earlier for tracing. With PyTorch 2.16, export to ONNX
+as shown below or convert an existing TorchScript file with the pnnx CLI.
+
 ### ----- A. python
 
 1. optimize and export your torch model with pnnx.export()
@@ -185,11 +189,10 @@ net = net.eval()
 
 x = torch.rand(1, 3, 224, 224)
 
-# You could try disabling checking when tracing raises error
-# mod = torch.jit.trace(net, x, check_trace=False)
-mod = torch.jit.trace(net, x)
-
-mod.save("resnet18.pt")
+if hasattr(torch.jit, "trace"):
+    # Try check_trace=False if trace checking fails.
+    mod = torch.jit.trace(net, x)
+    mod.save("resnet18.pt")
 
 # You could also try exporting to the good-old onnx
 torch.onnx.export(net, x, 'resnet18.onnx')

@@ -1,7 +1,7 @@
-diff -Nuarp onnxruntime-1.31.1.orig/cmake/CMakeLists.txt onnxruntime-1.31.1/cmake/CMakeLists.txt
---- onnxruntime-1.31.1.orig/cmake/CMakeLists.txt
-+++ onnxruntime-1.31.1/cmake/CMakeLists.txt
-@@ -2018,12 +2018,7 @@
+diff -Nuarp onnxruntime-1.32.0.orig/cmake/CMakeLists.txt onnxruntime-1.32.0/cmake/CMakeLists.txt
+--- onnxruntime-1.32.0.orig/cmake/CMakeLists.txt
++++ onnxruntime-1.32.0/cmake/CMakeLists.txt
+@@ -2001,12 +2001,7 @@ if (onnxruntime_ENABLE_EXTERNAL_CUSTOM_O
    )
  endif()
  
@@ -15,7 +15,7 @@ diff -Nuarp onnxruntime-1.31.1.orig/cmake/CMakeLists.txt onnxruntime-1.31.1/cmak
    # Install
    include(CMakePackageConfigHelpers)
  
-@@ -2102,3 +2097,20 @@
+@@ -2085,3 +2080,20 @@ endif()
  if(TARGET ${onnxruntime_providers_target})
    include("${CMAKE_CURRENT_SOURCE_DIR}/onnxruntime_providers_pch.cmake")
  endif()
@@ -36,9 +36,9 @@ diff -Nuarp onnxruntime-1.31.1.orig/cmake/CMakeLists.txt onnxruntime-1.31.1/cmak
 +    RENAME ${CMAKE_STATIC_LIBRARY_PREFIX}onnxruntime${CMAKE_STATIC_LIBRARY_SUFFIX}
 +    TYPE LIB
 +)
-diff -Nuarp onnxruntime-1.31.1.orig/cmake/bundle_static_library.cmake onnxruntime-1.31.1/cmake/bundle_static_library.cmake
---- onnxruntime-1.31.1.orig/cmake/bundle_static_library.cmake
-+++ onnxruntime-1.31.1/cmake/bundle_static_library.cmake
+diff -Nuarp onnxruntime-1.32.0.orig/cmake/bundle_static_library.cmake onnxruntime-1.32.0/cmake/bundle_static_library.cmake
+--- onnxruntime-1.32.0.orig/cmake/bundle_static_library.cmake
++++ onnxruntime-1.32.0/cmake/bundle_static_library.cmake
 @@ -0,0 +1,174 @@
 +# References:
 +# - https://github.com/microsoft/onnxruntime/blob/main/cmake/onnxruntime_webassembly.cmake
@@ -214,10 +214,10 @@ diff -Nuarp onnxruntime-1.31.1.orig/cmake/bundle_static_library.cmake onnxruntim
 +
 +    add_dependencies(${bundled_target_name} bundling_${bundled_target_name})
 +endfunction()
-diff -Nuarp onnxruntime-1.31.1.orig/cmake/onnxruntime.cmake onnxruntime-1.31.1/cmake/onnxruntime.cmake
---- onnxruntime-1.31.1.orig/cmake/onnxruntime.cmake
-+++ onnxruntime-1.31.1/cmake/onnxruntime.cmake
-@@ -336,13 +336,7 @@
+diff -Nuarp onnxruntime-1.32.0.orig/cmake/onnxruntime.cmake onnxruntime-1.32.0/cmake/onnxruntime.cmake
+--- onnxruntime-1.32.0.orig/cmake/onnxruntime.cmake
++++ onnxruntime-1.32.0/cmake/onnxruntime.cmake
+@@ -335,13 +335,7 @@ else()
      VERSION ${ORT_VERSION}
      FOLDER "ONNXRuntime")
  endif()
@@ -232,10 +232,10 @@ diff -Nuarp onnxruntime-1.31.1.orig/cmake/onnxruntime.cmake onnxruntime-1.31.1/c
  
  
  if (WIN32 AND NOT CMAKE_CXX_STANDARD_LIBRARIES MATCHES kernel32.lib)
-diff -Nuarp onnxruntime-1.31.1.orig/cmake/onnxruntime_providers_cpu.cmake onnxruntime-1.31.1/cmake/onnxruntime_providers_cpu.cmake
---- onnxruntime-1.31.1.orig/cmake/onnxruntime_providers_cpu.cmake
-+++ onnxruntime-1.31.1/cmake/onnxruntime_providers_cpu.cmake
-@@ -257,11 +257,6 @@
+diff -Nuarp onnxruntime-1.32.0.orig/cmake/onnxruntime_providers_cpu.cmake onnxruntime-1.32.0/cmake/onnxruntime_providers_cpu.cmake
+--- onnxruntime-1.32.0.orig/cmake/onnxruntime_providers_cpu.cmake
++++ onnxruntime-1.32.0/cmake/onnxruntime_providers_cpu.cmake
+@@ -271,11 +271,6 @@ if (NOT onnxruntime_MINIMAL_BUILD AND NO
    message(FATAL_ERROR "onnxruntime_providers_shared unknown platform, need to specify shared library exports for it")
    endif()
  

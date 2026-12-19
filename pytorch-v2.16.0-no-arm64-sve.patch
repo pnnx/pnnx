@@ -1,6 +1,6 @@
-diff -Nuarp pytorch-v2.15.0.orig/cmake/Modules/FindARM.cmake pytorch-v2.15.0/cmake/Modules/FindARM.cmake
---- pytorch-v2.15.0.orig/cmake/Modules/FindARM.cmake
-+++ pytorch-v2.15.0/cmake/Modules/FindARM.cmake
+diff -Nuarp pytorch-v2.16.0.orig/cmake/Modules/FindARM.cmake pytorch-v2.16.0/cmake/Modules/FindARM.cmake
+--- pytorch-v2.16.0.orig/cmake/Modules/FindARM.cmake
++++ pytorch-v2.16.0/cmake/Modules/FindARM.cmake
 @@ -1,39 +1,6 @@
 -# Check ARM feature availability for SVE compile-time support.
 -IF(CMAKE_SYSTEM_NAME MATCHES "Linux")

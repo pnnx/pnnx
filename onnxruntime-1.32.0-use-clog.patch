@@ -1,7 +1,7 @@
-diff -Nuarp onnxruntime-1.31.1.orig/cmake/onnxruntime_common.cmake onnxruntime-1.31.1/cmake/onnxruntime_common.cmake
---- onnxruntime-1.31.1.orig/cmake/onnxruntime_common.cmake
-+++ onnxruntime-1.31.1/cmake/onnxruntime_common.cmake
-@@ -80,19 +80,6 @@
+diff -Nuarp onnxruntime-1.32.0.orig/cmake/onnxruntime_common.cmake onnxruntime-1.32.0/cmake/onnxruntime_common.cmake
+--- onnxruntime-1.32.0.orig/cmake/onnxruntime_common.cmake
++++ onnxruntime-1.32.0/cmake/onnxruntime_common.cmake
+@@ -80,19 +80,6 @@ else()
          )
      endif()
  
@@ -21,9 +21,9 @@ diff -Nuarp onnxruntime-1.31.1.orig/cmake/onnxruntime_common.cmake onnxruntime-1
  endif()
  
  if(onnxruntime_USE_1DS_TELEMETRY)
-diff -Nuarp onnxruntime-1.31.1.orig/onnxruntime/core/platform/logging/make_platform_default_log_sink.cc onnxruntime-1.31.1/onnxruntime/core/platform/logging/make_platform_default_log_sink.cc
---- onnxruntime-1.31.1.orig/onnxruntime/core/platform/logging/make_platform_default_log_sink.cc
-+++ onnxruntime-1.31.1/onnxruntime/core/platform/logging/make_platform_default_log_sink.cc
+diff -Nuarp onnxruntime-1.32.0.orig/onnxruntime/core/platform/logging/make_platform_default_log_sink.cc onnxruntime-1.32.0/onnxruntime/core/platform/logging/make_platform_default_log_sink.cc
+--- onnxruntime-1.32.0.orig/onnxruntime/core/platform/logging/make_platform_default_log_sink.cc
++++ onnxruntime-1.32.0/onnxruntime/core/platform/logging/make_platform_default_log_sink.cc
 @@ -3,25 +3,13 @@
  
  #include "core/platform/logging/make_platform_default_log_sink.h"

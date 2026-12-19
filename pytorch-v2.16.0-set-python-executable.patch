@@ -1,7 +1,7 @@
-diff -Nuarp pytorch-v2.15.0.orig/CMakeLists.txt pytorch-v2.15.0/CMakeLists.txt
---- pytorch-v2.15.0.orig/CMakeLists.txt
-+++ pytorch-v2.15.0/CMakeLists.txt
-@@ -93,6 +93,8 @@
+diff -Nuarp pytorch-v2.16.0.orig/CMakeLists.txt pytorch-v2.16.0/CMakeLists.txt
+--- pytorch-v2.16.0.orig/CMakeLists.txt
++++ pytorch-v2.16.0/CMakeLists.txt
+@@ -93,6 +93,8 @@ project(${SKBUILD_PROJECT_NAME}
  
  # When built via scikit-build-core, Python_EXECUTABLE is already set.
  # For standalone cmake invocations, find it via find_package.

@@ -1,0 +1,92 @@
+diff -Nuarp pytorch-v2.16.0.orig/caffe2/CMakeLists.txt pytorch-v2.16.0/caffe2/CMakeLists.txt
+--- pytorch-v2.16.0.orig/caffe2/CMakeLists.txt
++++ pytorch-v2.16.0/caffe2/CMakeLists.txt
+@@ -507,12 +507,17 @@ if(${USE_ITT})
+   )
+ endif()
+ 
++if(NOT INTERN_DISABLE_ONNX)
++  list(APPEND TORCH_SRCS
++    ${TORCH_SRC_DIR}/csrc/jit/serialization/onnx.cpp
++    ${TORCH_SRC_DIR}/csrc/jit/serialization/export.cpp
++  )
++endif()
++
+ list(APPEND TORCH_SRCS
+   ${TORCH_SRC_DIR}/csrc/api/src/jit.cpp
+   ${TORCH_SRC_DIR}/csrc/jit/mobile/compatibility/backport.cpp
+   ${TORCH_SRC_DIR}/csrc/jit/mobile/compatibility/backport_manager.cpp
+-  ${TORCH_SRC_DIR}/csrc/jit/serialization/onnx.cpp
+-  ${TORCH_SRC_DIR}/csrc/jit/serialization/export.cpp
+   ${TORCH_SRC_DIR}/csrc/jit/serialization/export_bytecode.cpp
+   ${TORCH_SRC_DIR}/csrc/jit/serialization/export_module.cpp
+   ${TORCH_SRC_DIR}/csrc/jit/serialization/flatbuffer_serializer.cpp
+@@ -1625,9 +1630,9 @@ if(USE_DISTRIBUTED)
+   endif()
+ endif()
+ 
+-if(${CAFFE2_LINK_LOCAL_PROTOBUF})
++if(NOT INTERN_DISABLE_ONNX AND ${CAFFE2_LINK_LOCAL_PROTOBUF})
+   target_link_libraries(torch_cpu INTERFACE protobuf::libprotobuf)
+-else()
++elseif(NOT INTERN_DISABLE_ONNX)
+   target_link_libraries(torch_cpu PUBLIC protobuf::libprotobuf)
+ endif()
+ 
+diff -Nuarp pytorch-v2.16.0.orig/caffe2/utils/CMakeLists.txt pytorch-v2.16.0/caffe2/utils/CMakeLists.txt
+--- pytorch-v2.16.0.orig/caffe2/utils/CMakeLists.txt
++++ pytorch-v2.16.0/caffe2/utils/CMakeLists.txt
+@@ -10,7 +10,7 @@ if(USE_PTHREADPOOL)
+   )
+ endif()
+ 
+-list(APPEND Caffe2_CPU_SRCS
+-  utils/proto_wrap.cc
+-)
++if(NOT INTERN_DISABLE_ONNX)
++  list(APPEND Caffe2_CPU_SRCS utils/proto_wrap.cc)
++endif()
+ set(Caffe2_CPU_SRCS ${Caffe2_CPU_SRCS} PARENT_SCOPE)
+diff -Nuarp pytorch-v2.16.0.orig/cmake/Caffe2Config.cmake.in pytorch-v2.16.0/cmake/Caffe2Config.cmake.in
+--- pytorch-v2.16.0.orig/cmake/Caffe2Config.cmake.in
++++ pytorch-v2.16.0/cmake/Caffe2Config.cmake.in
+@@ -35,7 +35,9 @@ if(@USE_GLOG@)
+ endif()
+ 
+ # Protobuf
+-if(@CAFFE2_LINK_LOCAL_PROTOBUF@)
++if(@INTERN_DISABLE_ONNX@)
++  # pnnx supplies ONNX and protobuf independently of LibTorch.
++elseif(@CAFFE2_LINK_LOCAL_PROTOBUF@)
+   if(NOT TARGET protobuf::libprotobuf)
+     # Define protobuf::libprotobuf as a dummy target to resolve references to
+     # protobuf::libprotobuf in Caffe2Targets.cmake.
+diff -Nuarp pytorch-v2.16.0.orig/cmake/Dependencies.cmake pytorch-v2.16.0/cmake/Dependencies.cmake
+--- pytorch-v2.16.0.orig/cmake/Dependencies.cmake
++++ pytorch-v2.16.0/cmake/Dependencies.cmake
+@@ -91,7 +91,7 @@ if(USE_XPU)
+ endif()
+ 
+ # ---[ Custom Protobuf
+-if(CAFFE2_CMAKE_BUILDING_WITH_MAIN_REPO)
++if(CAFFE2_CMAKE_BUILDING_WITH_MAIN_REPO AND NOT INTERN_DISABLE_ONNX)
+   include(${CMAKE_CURRENT_LIST_DIR}/ProtoBuf.cmake)
+ endif()
+ 
+@@ -155,6 +155,7 @@ else()
+ endif()
+ 
+ # ---[ BLAS
++include(CheckFunctionExists)
+ 
+ set(AT_MKLDNN_ACL_ENABLED 0)
+ set(AT_MKLDNN_ENABLED 0)
+@@ -1441,7 +1442,7 @@ if(USE_GLOO)
+ endif()
+ 
+ # ---[ Onnx
+-if(CAFFE2_CMAKE_BUILDING_WITH_MAIN_REPO)
++if(CAFFE2_CMAKE_BUILDING_WITH_MAIN_REPO AND NOT INTERN_DISABLE_ONNX)
+   if(EXISTS "${CAFFE2_CUSTOM_PROTOC_EXECUTABLE}")
+     set(ONNX_CUSTOM_PROTOC_EXECUTABLE ${CAFFE2_CUSTOM_PROTOC_EXECUTABLE})
+   endif()
