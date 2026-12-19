@@ -132,3 +132,15 @@ diff -Nuarp onnxruntime-1.32.0.orig/onnxruntime/core/mlas/lib/snchwc.cpp onnxrun
          if (WorkBlock->UseBf16) {
              Kernel = GetMlasPlatform().ConvDepthwiseBf16Kernel;
          }
+diff -Nuarp onnxruntime-1.32.0.orig/onnxruntime/core/providers/cpu/math/einsum_utils/einsum_auxiliary_ops.cc onnxruntime-1.32.0/onnxruntime/core/providers/cpu/math/einsum_utils/einsum_auxiliary_ops.cc
+--- onnxruntime-1.32.0.orig/onnxruntime/core/providers/cpu/math/einsum_utils/einsum_auxiliary_ops.cc
++++ onnxruntime-1.32.0/onnxruntime/core/providers/cpu/math/einsum_utils/einsum_auxiliary_ops.cc
+@@ -71,7 +71,7 @@ Status MatMul<BFloat16>(const BFloat16*
+                         size_t output_stride, size_t num_batches, size_t M, size_t K, size_t N,
+                         concurrency::ThreadPool* tp, [[maybe_unused]] const void* mlas_backend_config,
+                         void* /*einsum_cuda_assets*/) {
+-#if defined(__aarch64__) && defined(__linux__)
++#if defined(__aarch64__) && defined(__linux__) && defined(MLAS_SBGEMM_AVAILABLE)
+   if (M > 0 && N > 0 && K > 0 && num_batches > 0 && MlasBf16AccelerationSupported()) {
+     const size_t left_matrix_size = static_cast<size_t>(SafeInt<size_t>(M) * K);
+     const size_t right_matrix_size = static_cast<size_t>(SafeInt<size_t>(K) * N);
