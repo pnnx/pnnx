@@ -1,7 +1,7 @@
-diff -Nuarp pytorch-v2.15.0.orig/CMakeLists.txt pytorch-v2.15.0/CMakeLists.txt
---- pytorch-v2.15.0.orig/CMakeLists.txt
-+++ pytorch-v2.15.0/CMakeLists.txt
-@@ -572,9 +572,6 @@
+diff -Nuarp pytorch-v2.16.0.orig/CMakeLists.txt pytorch-v2.16.0/CMakeLists.txt
+--- pytorch-v2.16.0.orig/CMakeLists.txt
++++ pytorch-v2.16.0/CMakeLists.txt
+@@ -553,9 +553,6 @@ set(LLVM_BOLT_PROFILES_DIR "" CACHE PATH
  # Enable third party mimalloc library to improve memory allocation performance
  # on Windows and AArch64.
  set(USE_MIMALLOC_DEFAULT OFF)

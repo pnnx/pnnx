@@ -2,10 +2,10 @@ name: release
 on: workflow_dispatch
 
 env:
-  LIBTORCH_VERSION: 2.15.0
+  LIBTORCH_VERSION: 2.16.0
   TORCHVISION_VERSION: 0.29.2
   PROTOBUF_VERSION: 33.6
-  ONNXRUNTIME_VERSION: 1.31.1
+  ONNXRUNTIME_VERSION: 1.32.0
   CACHE_DATE: 20260917
 
 permissions:
@@ -55,35 +55,37 @@ jobs:
           cd pytorch-v${{ env.LIBTORCH_VERSION }} &&
           export PATH=/opt/python/cp311-cp311/bin:$PATH &&
           pip install -r requirements.txt &&
+          patch --batch --fuzz=0 -p1 -i /project/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-disable-onnx.patch &&
+          patch --batch --fuzz=0 -p1 -i /project/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-minimal-build.patch &&
           patch --batch --fuzz=0 -p1 -i /project/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-fix-mobile-build.patch &&
-          patch --batch --fuzz=0 -p1 -i /project/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-fix-stable-abi.patch &&
+          patch --batch --fuzz=0 -p1 -i /project/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-revert-nativert-api.patch &&
           patch --batch --fuzz=0 -p1 -i /project/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-no-link-system-lib.patch &&
           patch --batch --fuzz=0 -p1 -i /project/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-set-python-executable.patch &&
-          patch --batch --fuzz=0 -p1 -i /project/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-fix-eigen-build.patch &&
-          patch --batch --fuzz=0 -p1 -i /project/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-fix-link-local-sleef.patch &&
-          patch --batch --fuzz=0 -p1 -i /project/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-revert-nativert-api.patch &&
           mkdir -p build && cd build &&
           cmake -DCMAKE_INSTALL_PREFIX="/host/tmp/libtorch" -DCMAKE_BUILD_TYPE=MinSizeRel -DBUILD_SHARED_LIBS=OFF
               -DCMAKE_POLICY_VERSION_MINIMUM=3.5
               -DBUILD_CUSTOM_PROTOBUF=OFF
-              -DBUILD_LITE_INTERPRETER=OFF
+              -DBUILD_LAZY_TS_BACKEND=OFF
               -DBUILD_PYTHON=OFF
+              -DBUILD_TEST=OFF
+              -DATEN_NO_TEST=ON
+              -DBLAS=Eigen
+              -DCMAKE_DISABLE_FIND_PACKAGE_BLAS=ON
+              -DCMAKE_DISABLE_FIND_PACKAGE_LAPACK=ON
               -DINTERN_BUILD_MOBILE=ON
               -DINTERN_DISABLE_AUTOGRAD=ON
               -DINTERN_DISABLE_ONNX=ON
               -DUSE_CUDA=OFF
               -DUSE_DISTRIBUTED=OFF
+              -DUSE_FBGEMM=OFF
               -DUSE_ITT=OFF
               -DUSE_KINETO=OFF
-              -DUSE_LITE_INTERPRETER_PROFILER=OFF
               -DUSE_MKLDNN=OFF
               -DUSE_MPS=OFF
               -DUSE_NUMPY=OFF
               -DUSE_OPENMP=OFF
-              -DUSE_SOURCE_DEBUG_ON_MOBILE=OFF
+              -DUSE_PYTORCH_QNNPACK=OFF
               -DUSE_XNNPACK=OFF
-              -DBUILD_TEST=OFF
-              -DATEN_NO_TEST=ON
               .. &&
           cmake --build . -j $(nproc) &&
           cmake --build . -j $(nproc) --target install/strip
@@ -207,13 +209,12 @@ jobs:
           cd pytorch-v${{ env.LIBTORCH_VERSION }} &&
           export PATH=/opt/python/cp311-cp311/bin:$PATH &&
           pip install -r requirements.txt &&
+          patch --batch --fuzz=0 -p1 -i /project/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-disable-onnx.patch &&
+          patch --batch --fuzz=0 -p1 -i /project/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-minimal-build.patch &&
           patch --batch --fuzz=0 -p1 -i /project/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-fix-mobile-build.patch &&
-          patch --batch --fuzz=0 -p1 -i /project/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-fix-stable-abi.patch &&
+          patch --batch --fuzz=0 -p1 -i /project/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-revert-nativert-api.patch &&
           patch --batch --fuzz=0 -p1 -i /project/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-no-link-system-lib.patch &&
           patch --batch --fuzz=0 -p1 -i /project/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-set-python-executable.patch &&
-          patch --batch --fuzz=0 -p1 -i /project/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-fix-eigen-build.patch &&
-          patch --batch --fuzz=0 -p1 -i /project/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-fix-link-local-sleef.patch &&
-          patch --batch --fuzz=0 -p1 -i /project/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-revert-nativert-api.patch &&
           patch --batch --fuzz=0 -p1 -i /project/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-no-arm64-sleef.patch &&
           patch --batch --fuzz=0 -p1 -i /project/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-no-arm64-sve.patch &&
           patch --batch --fuzz=0 -p1 -i /project/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-no-mimalloc.patch &&
@@ -221,24 +222,27 @@ jobs:
           cmake -DCMAKE_INSTALL_PREFIX="/host/tmp/libtorch" -DCMAKE_BUILD_TYPE=MinSizeRel -DBUILD_SHARED_LIBS=OFF
               -DCMAKE_POLICY_VERSION_MINIMUM=3.5
               -DBUILD_CUSTOM_PROTOBUF=OFF
-              -DBUILD_LITE_INTERPRETER=OFF
+              -DBUILD_LAZY_TS_BACKEND=OFF
               -DBUILD_PYTHON=OFF
+              -DBUILD_TEST=OFF
+              -DATEN_NO_TEST=ON
+              -DBLAS=Eigen
+              -DCMAKE_DISABLE_FIND_PACKAGE_BLAS=ON
+              -DCMAKE_DISABLE_FIND_PACKAGE_LAPACK=ON
               -DINTERN_BUILD_MOBILE=ON
               -DINTERN_DISABLE_AUTOGRAD=ON
               -DINTERN_DISABLE_ONNX=ON
               -DUSE_CUDA=OFF
               -DUSE_DISTRIBUTED=OFF
+              -DUSE_FBGEMM=OFF
               -DUSE_ITT=OFF
               -DUSE_KINETO=OFF
-              -DUSE_LITE_INTERPRETER_PROFILER=OFF
               -DUSE_MKLDNN=OFF
               -DUSE_MPS=OFF
               -DUSE_NUMPY=OFF
               -DUSE_OPENMP=OFF
-              -DUSE_SOURCE_DEBUG_ON_MOBILE=OFF
+              -DUSE_PYTORCH_QNNPACK=OFF
               -DUSE_XNNPACK=OFF
-              -DBUILD_TEST=OFF
-              -DATEN_NO_TEST=ON
               -DUSE_PRIORITIZED_TEXT_FOR_LD=OFF
               .. &&
           cmake --build . -j $(nproc) &&
@@ -326,34 +330,36 @@ jobs:
         tar -xf pytorch-v${{ env.LIBTORCH_VERSION }}.tar.gz
         cd pytorch-v${{ env.LIBTORCH_VERSION }}
         pip3 install -r requirements.txt
+        patch --batch --fuzz=0 -p1 -i $GITHUB_WORKSPACE/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-disable-onnx.patch
+        patch --batch --fuzz=0 -p1 -i $GITHUB_WORKSPACE/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-minimal-build.patch
         patch --batch --fuzz=0 -p1 -i $GITHUB_WORKSPACE/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-fix-mobile-build.patch
-        patch --batch --fuzz=0 -p1 -i $GITHUB_WORKSPACE/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-fix-stable-abi.patch
-        patch --batch --fuzz=0 -p1 -i $GITHUB_WORKSPACE/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-no-link-system-lib.patch
-        patch --batch --fuzz=0 -p1 -i $GITHUB_WORKSPACE/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-fix-eigen-build.patch
-        patch --batch --fuzz=0 -p1 -i $GITHUB_WORKSPACE/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-fix-link-local-sleef.patch
         patch --batch --fuzz=0 -p1 -i $GITHUB_WORKSPACE/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-revert-nativert-api.patch
+        patch --batch --fuzz=0 -p1 -i $GITHUB_WORKSPACE/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-no-link-system-lib.patch
         mkdir -p build; cd build
         cmake -DCMAKE_INSTALL_PREFIX="$GITHUB_WORKSPACE/libtorch" -DCMAKE_BUILD_TYPE=MinSizeRel -DBUILD_SHARED_LIBS=OFF \
             -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
             -DBUILD_CUSTOM_PROTOBUF=OFF \
-            -DBUILD_LITE_INTERPRETER=OFF \
+            -DBUILD_LAZY_TS_BACKEND=OFF \
             -DBUILD_PYTHON=OFF \
+            -DBUILD_TEST=OFF \
+            -DATEN_NO_TEST=ON \
+            -DBLAS=Eigen \
+            -DCMAKE_DISABLE_FIND_PACKAGE_BLAS=ON \
+            -DCMAKE_DISABLE_FIND_PACKAGE_LAPACK=ON \
             -DINTERN_BUILD_MOBILE=ON \
             -DINTERN_DISABLE_AUTOGRAD=ON \
             -DINTERN_DISABLE_ONNX=ON \
             -DUSE_CUDA=OFF \
             -DUSE_DISTRIBUTED=OFF \
+            -DUSE_FBGEMM=OFF \
             -DUSE_ITT=OFF \
             -DUSE_KINETO=OFF \
-            -DUSE_LITE_INTERPRETER_PROFILER=OFF \
             -DUSE_MKLDNN=OFF \
             -DUSE_MPS=OFF \
             -DUSE_NUMPY=OFF \
             -DUSE_OPENMP=OFF \
-            -DUSE_SOURCE_DEBUG_ON_MOBILE=OFF \
+            -DUSE_PYTORCH_QNNPACK=OFF \
             -DUSE_XNNPACK=OFF \
-            -DBUILD_TEST=OFF \
-            -DATEN_NO_TEST=ON \
             ..
         cmake --build . -j 4
         cmake --build . -j 4 --target install/strip
@@ -428,37 +434,39 @@ jobs:
         tar -xf pytorch-v${{ env.LIBTORCH_VERSION }}.tar.gz
         cd pytorch-v${{ env.LIBTORCH_VERSION }}
         pip3 install -r requirements.txt
+        patch --batch --fuzz=0 -p1 -i $GITHUB_WORKSPACE/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-disable-onnx.patch
+        patch --batch --fuzz=0 -p1 -i $GITHUB_WORKSPACE/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-minimal-build.patch
         patch --batch --fuzz=0 -p1 -i $GITHUB_WORKSPACE/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-fix-mobile-build.patch
-        patch --batch --fuzz=0 -p1 -i $GITHUB_WORKSPACE/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-fix-stable-abi.patch
+        patch --batch --fuzz=0 -p1 -i $GITHUB_WORKSPACE/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-revert-nativert-api.patch
         patch --batch --fuzz=0 -p1 -i $GITHUB_WORKSPACE/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-no-link-system-lib.patch
         patch --batch --fuzz=0 -p1 -i $GITHUB_WORKSPACE/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-set-python-executable.patch
-        patch --batch --fuzz=0 -p1 -i $GITHUB_WORKSPACE/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-fix-eigen-build.patch
-        patch --batch --fuzz=0 -p1 -i $GITHUB_WORKSPACE/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-fix-link-local-sleef.patch
-        patch --batch --fuzz=0 -p1 -i $GITHUB_WORKSPACE/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-revert-nativert-api.patch
         patch --batch --fuzz=0 -p1 -i $GITHUB_WORKSPACE/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-no-arm64-sleef.patch
         patch --batch --fuzz=0 -p1 -i $GITHUB_WORKSPACE/pnnx-patches/pytorch-v${{ env.LIBTORCH_VERSION }}-no-arm64-sve.patch
         mkdir -p build; cd build
         cmake -DCMAKE_INSTALL_PREFIX="$GITHUB_WORKSPACE/libtorch" -DCMAKE_BUILD_TYPE=MinSizeRel -DBUILD_SHARED_LIBS=OFF \
             -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
             -DBUILD_CUSTOM_PROTOBUF=OFF \
-            -DBUILD_LITE_INTERPRETER=OFF \
+            -DBUILD_LAZY_TS_BACKEND=OFF \
             -DBUILD_PYTHON=OFF \
+            -DBUILD_TEST=OFF \
+            -DATEN_NO_TEST=ON \
+            -DBLAS=Eigen \
+            -DCMAKE_DISABLE_FIND_PACKAGE_BLAS=ON \
+            -DCMAKE_DISABLE_FIND_PACKAGE_LAPACK=ON \
             -DINTERN_BUILD_MOBILE=ON \
             -DINTERN_DISABLE_AUTOGRAD=ON \
             -DINTERN_DISABLE_ONNX=ON \
             -DUSE_CUDA=OFF \
             -DUSE_DISTRIBUTED=OFF \
+            -DUSE_FBGEMM=OFF \
             -DUSE_ITT=OFF \
             -DUSE_KINETO=OFF \
-            -DUSE_LITE_INTERPRETER_PROFILER=OFF \
             -DUSE_MKLDNN=OFF \
             -DUSE_MPS=OFF \
             -DUSE_NUMPY=OFF \
             -DUSE_OPENMP=OFF \
-            -DUSE_SOURCE_DEBUG_ON_MOBILE=OFF \
+            -DUSE_PYTORCH_QNNPACK=OFF \
             -DUSE_XNNPACK=OFF \
-            -DBUILD_TEST=OFF \
-            -DATEN_NO_TEST=ON \
             ..
         cmake --build . -j 3
         cmake --build . -j 3 --target install/strip
@@ -536,19 +544,17 @@ jobs:
         7z x pytorch-v${{ env.LIBTORCH_VERSION }}.tar
         cd pytorch-v${{ env.LIBTORCH_VERSION }}
         pip3 install -r requirements.txt
+        & "C:\Program Files\Git\usr\bin\patch.exe" --batch --fuzz=0 -p1 -i $env:GITHUB_WORKSPACE\pnnx-patches\pytorch-v${{ env.LIBTORCH_VERSION }}-disable-onnx.patch
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        & "C:\Program Files\Git\usr\bin\patch.exe" --batch --fuzz=0 -p1 -i $env:GITHUB_WORKSPACE\pnnx-patches\pytorch-v${{ env.LIBTORCH_VERSION }}-minimal-build.patch
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         & "C:\Program Files\Git\usr\bin\patch.exe" --batch --fuzz=0 -p1 -i $env:GITHUB_WORKSPACE\pnnx-patches\pytorch-v${{ env.LIBTORCH_VERSION }}-fix-mobile-build.patch
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-        & "C:\Program Files\Git\usr\bin\patch.exe" --batch --fuzz=0 -p1 -i $env:GITHUB_WORKSPACE\pnnx-patches\pytorch-v${{ env.LIBTORCH_VERSION }}-fix-stable-abi.patch
+        & "C:\Program Files\Git\usr\bin\patch.exe" --batch --fuzz=0 -p1 -i $env:GITHUB_WORKSPACE\pnnx-patches\pytorch-v${{ env.LIBTORCH_VERSION }}-revert-nativert-api.patch
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         & "C:\Program Files\Git\usr\bin\patch.exe" --batch --fuzz=0 -p1 -i $env:GITHUB_WORKSPACE\pnnx-patches\pytorch-v${{ env.LIBTORCH_VERSION }}-no-link-system-lib.patch
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         & "C:\Program Files\Git\usr\bin\patch.exe" --batch --fuzz=0 -p1 -i $env:GITHUB_WORKSPACE\pnnx-patches\pytorch-v${{ env.LIBTORCH_VERSION }}-set-python-executable.patch
-        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-        & "C:\Program Files\Git\usr\bin\patch.exe" --batch --fuzz=0 -p1 -i $env:GITHUB_WORKSPACE\pnnx-patches\pytorch-v${{ env.LIBTORCH_VERSION }}-fix-eigen-build.patch
-        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-        & "C:\Program Files\Git\usr\bin\patch.exe" --batch --fuzz=0 -p1 -i $env:GITHUB_WORKSPACE\pnnx-patches\pytorch-v${{ env.LIBTORCH_VERSION }}-fix-link-local-sleef.patch
-        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-        & "C:\Program Files\Git\usr\bin\patch.exe" --batch --fuzz=0 -p1 -i $env:GITHUB_WORKSPACE\pnnx-patches\pytorch-v${{ env.LIBTORCH_VERSION }}-revert-nativert-api.patch
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         & "C:\Program Files\Git\usr\bin\patch.exe" --batch --fuzz=0 -p1 -i $env:GITHUB_WORKSPACE\pnnx-patches\pytorch-v${{ env.LIBTORCH_VERSION }}-no-mimalloc.patch
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -556,24 +562,27 @@ jobs:
         cmake -DCMAKE_INSTALL_PREFIX="$env:GITHUB_WORKSPACE/libtorch" -DCMAKE_BUILD_TYPE=MinSizeRel -DBUILD_SHARED_LIBS=OFF -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded `
             "-DCMAKE_POLICY_VERSION_MINIMUM=3.5" `
             -DBUILD_CUSTOM_PROTOBUF=OFF `
-            -DBUILD_LITE_INTERPRETER=OFF `
+            -DBUILD_LAZY_TS_BACKEND=OFF `
             -DBUILD_PYTHON=OFF `
+            -DBUILD_TEST=OFF `
+            -DATEN_NO_TEST=ON `
+            -DBLAS=Eigen `
+            -DCMAKE_DISABLE_FIND_PACKAGE_BLAS=ON `
+            -DCMAKE_DISABLE_FIND_PACKAGE_LAPACK=ON `
             -DINTERN_BUILD_MOBILE=ON `
             -DINTERN_DISABLE_AUTOGRAD=ON `
             -DINTERN_DISABLE_ONNX=ON `
             -DUSE_CUDA=OFF `
             -DUSE_DISTRIBUTED=OFF `
+            -DUSE_FBGEMM=OFF `
             -DUSE_ITT=OFF `
             -DUSE_KINETO=OFF `
-            -DUSE_LITE_INTERPRETER_PROFILER=OFF `
             -DUSE_MKLDNN=OFF `
             -DUSE_MPS=OFF `
             -DUSE_NUMPY=OFF `
             -DUSE_OPENMP=OFF `
-            -DUSE_SOURCE_DEBUG_ON_MOBILE=OFF `
+            -DUSE_PYTORCH_QNNPACK=OFF `
             -DUSE_XNNPACK=OFF `
-            -DBUILD_TEST=OFF `
-            -DATEN_NO_TEST=ON `
             -DMSVC_Z7_OVERRIDE=OFF `
             ..
         cmake --build . --config MinSizeRel -j 4
@@ -683,6 +692,7 @@ jobs:
           cd /project/ncnn/tools/pnnx/ &&
           mkdir build && cd build &&
           cmake -DCMAKE_INSTALL_PREFIX=/host/tmp/install -DCMAKE_BUILD_TYPE=MinSizeRel
+            -DCMAKE_EXE_LINKER_FLAGS=-Wl,--gc-sections
             -DTorch_INSTALL_DIR="/host/tmp/libtorch"
             -DTorchVision_INSTALL_DIR="/host/tmp/torchvision"
             -Donnxruntime_INSTALL_DIR="/host/tmp/onnxruntime"
@@ -756,6 +766,7 @@ jobs:
           cd /project/ncnn/tools/pnnx/ &&
           mkdir build && cd build &&
           cmake -DCMAKE_INSTALL_PREFIX=/host/tmp/install -DCMAKE_BUILD_TYPE=MinSizeRel
+            -DCMAKE_EXE_LINKER_FLAGS=-Wl,--gc-sections
             -DTorch_INSTALL_DIR="/host/tmp/libtorch"
             -DTorchVision_INSTALL_DIR="/host/tmp/torchvision"
             -Donnxruntime_INSTALL_DIR="/host/tmp/onnxruntime"
@@ -996,6 +1007,7 @@ jobs:
         name: ${{ env.PACKAGENAME }}
         path: ${{ env.PACKAGENAME }}.zip
 
+  # Wheel tests trace TorchScript models with torch.jit.trace, removed in PyTorch 2.16.
   linux-python:
     needs: [setup, linux]
     runs-on: ubuntu-latest
@@ -1020,7 +1032,7 @@ jobs:
         PNNX_WHEEL_WITHOUT_BUILD: ON
       run: |
         unzip -q pnnx-${{ needs.setup.outputs.VERSION }}-linux.zip
-        pip install -U pytest numpy torch torchvision build wheel setuptools
+        pip install -U pytest numpy torch==2.15.0 torchvision==${{ env.TORCHVISION_VERSION }} build wheel setuptools
         cp pnnx-${{ needs.setup.outputs.VERSION }}-linux/pnnx ncnn/tools/pnnx/python/pnnx/
         cd ncnn/tools/pnnx/python
         python -m build --wheel
@@ -1058,7 +1070,7 @@ jobs:
         PNNX_WHEEL_WITHOUT_BUILD: ON
       run: |
         unzip -q pnnx-${{ needs.setup.outputs.VERSION }}-linux-aarch64.zip
-        pip install -U pytest numpy torch torchvision build wheel setuptools
+        pip install -U pytest numpy torch==2.15.0 torchvision==${{ env.TORCHVISION_VERSION }} build wheel setuptools
         cp pnnx-${{ needs.setup.outputs.VERSION }}-linux-aarch64/pnnx ncnn/tools/pnnx/python/pnnx/
         cd ncnn/tools/pnnx/python
         python -m build --wheel
@@ -1094,7 +1106,7 @@ jobs:
         PNNX_WHEEL_WITHOUT_BUILD: ON
       run: |
         unzip -q pnnx-${{ needs.setup.outputs.VERSION }}-macos.zip
-        pip install -U pytest numpy torch torchvision build wheel setuptools
+        pip install -U pytest numpy torch==2.15.0 torchvision==${{ env.TORCHVISION_VERSION }} build wheel setuptools
         cp pnnx-${{ needs.setup.outputs.VERSION }}-macos/pnnx ncnn/tools/pnnx/python/pnnx/
         cd ncnn/tools/pnnx/python
         python -m build --wheel
@@ -1134,7 +1146,7 @@ jobs:
         PNNX_WHEEL_WITHOUT_BUILD: ON
       run: |
         7z x pnnx-${{ needs.setup.outputs.VERSION }}-windows.zip
-        pip install -U pytest numpy torch torchvision build wheel setuptools
+        pip install -U pytest numpy torch==2.15.0 torchvision==${{ env.TORCHVISION_VERSION }} build wheel setuptools
         Copy-Item -Verbose -Path "pnnx-${{ needs.setup.outputs.VERSION }}-windows\pnnx.exe" -Destination "ncnn\tools\pnnx\python\pnnx\"
         cd ncnn/tools/pnnx/python
         python -m build --wheel

@@ -1,7 +1,7 @@
-diff -Nuarp onnxruntime-1.31.1.orig/cmake/onnxruntime_mlas.cmake onnxruntime-1.31.1/cmake/onnxruntime_mlas.cmake
---- onnxruntime-1.31.1.orig/cmake/onnxruntime_mlas.cmake
-+++ onnxruntime-1.31.1/cmake/onnxruntime_mlas.cmake
-@@ -663,7 +663,7 @@
+diff -Nuarp onnxruntime-1.32.0.orig/cmake/onnxruntime_mlas.cmake onnxruntime-1.32.0/cmake/onnxruntime_mlas.cmake
+--- onnxruntime-1.32.0.orig/cmake/onnxruntime_mlas.cmake
++++ onnxruntime-1.32.0/cmake/onnxruntime_mlas.cmake
+@@ -757,7 +757,7 @@ else()
          set_source_files_properties(${MLAS_SRC_DIR}/sqnbitgemm_kernel_neon_int8_i8mm.cpp
  				    PROPERTIES COMPILE_FLAGS " -march=armv8.2-a+i8mm ")
  
@@ -10,7 +10,7 @@ diff -Nuarp onnxruntime-1.31.1.orig/cmake/onnxruntime_mlas.cmake onnxruntime-1.3
            list(APPEND mlas_platform_srcs
              ${MLAS_SRC_DIR}/aarch64/SbgemmKernelNeon.S
              ${MLAS_SRC_DIR}/sbgemm_kernel_neon.cpp
-@@ -675,7 +675,7 @@
+@@ -769,7 +769,7 @@ else()
            )
          endif()
  
@@ -19,10 +19,10 @@ diff -Nuarp onnxruntime-1.31.1.orig/cmake/onnxruntime_mlas.cmake onnxruntime-1.3
            set(mlas_platform_srcs
              ${mlas_platform_srcs}
              ${MLAS_SRC_DIR}/aarch64/HalfGemmKernelNeon.S
-diff -Nuarp onnxruntime-1.31.1.orig/onnxruntime/core/mlas/inc/mlas.h onnxruntime-1.31.1/onnxruntime/core/mlas/inc/mlas.h
---- onnxruntime-1.31.1.orig/onnxruntime/core/mlas/inc/mlas.h
-+++ onnxruntime-1.31.1/onnxruntime/core/mlas/inc/mlas.h
-@@ -91,16 +91,16 @@
+diff -Nuarp onnxruntime-1.32.0.orig/onnxruntime/core/mlas/inc/mlas.h onnxruntime-1.32.0/onnxruntime/core/mlas/inc/mlas.h
+--- onnxruntime-1.32.0.orig/onnxruntime/core/mlas/inc/mlas.h
++++ onnxruntime-1.32.0/onnxruntime/core/mlas/inc/mlas.h
+@@ -91,16 +91,16 @@ Abstract:
  //
  
  #if defined(MLAS_TARGET_AMD64) || defined (MLAS_TARGET_POWER) || defined (MLAS_TARGET_ZVECTOR)
@@ -42,7 +42,7 @@ diff -Nuarp onnxruntime-1.31.1.orig/onnxruntime/core/mlas/inc/mlas.h onnxruntime
  #endif
  #endif
  
-@@ -112,7 +112,7 @@
+@@ -112,7 +112,7 @@ Abstract:
  // When building an universial binary for APPLE, this flag would
  // cause trouble for x64 target.
  
@@ -51,10 +51,10 @@ diff -Nuarp onnxruntime-1.31.1.orig/onnxruntime/core/mlas/inc/mlas.h onnxruntime
  
  #endif //
  #endif // ARM64
-diff -Nuarp onnxruntime-1.31.1.orig/onnxruntime/core/mlas/lib/mlasi.h onnxruntime-1.31.1/onnxruntime/core/mlas/lib/mlasi.h
---- onnxruntime-1.31.1.orig/onnxruntime/core/mlas/lib/mlasi.h
-+++ onnxruntime-1.31.1/onnxruntime/core/mlas/lib/mlasi.h
-@@ -1333,7 +1333,7 @@
+diff -Nuarp onnxruntime-1.32.0.orig/onnxruntime/core/mlas/lib/mlasi.h onnxruntime-1.32.0/onnxruntime/core/mlas/lib/mlasi.h
+--- onnxruntime-1.32.0.orig/onnxruntime/core/mlas/lib/mlasi.h
++++ onnxruntime-1.32.0/onnxruntime/core/mlas/lib/mlasi.h
+@@ -1333,7 +1333,7 @@ extern "C" {
      // AArch64 assembly micro-kernel for pointwise NCHWc convolution
      MLAS_CONV_POINTWISE_FLOAT_KERNEL MlasConvPointwiseFloatKernelNeonAsm;
  #endif
@@ -63,7 +63,7 @@ diff -Nuarp onnxruntime-1.31.1.orig/onnxruntime/core/mlas/lib/mlasi.h onnxruntim
      // AArch64 assembly fast-math micro-kernels
      MLAS_CONV_FLOAT_KERNEL MlasConvNchwBf16KernelNeon;
      MLAS_CONV_DEPTHWISE_FLOAT_KERNEL MlasConvDepthwiseBf16KernelNeon;
-@@ -1869,7 +1869,7 @@
+@@ -1874,7 +1874,7 @@ struct MLAS_PLATFORM {
      MLAS_CONV_FLOAT_KERNEL* ConvNchwcFloatKernel;
      MLAS_CONV_DEPTHWISE_FLOAT_KERNEL* ConvDepthwiseFloatKernel;
      MLAS_CONV_POINTWISE_FLOAT_KERNEL* ConvPointwiseFloatKernel;
@@ -72,10 +72,10 @@ diff -Nuarp onnxruntime-1.31.1.orig/onnxruntime/core/mlas/lib/mlasi.h onnxruntim
      MLAS_CONV_FLOAT_KERNEL* ConvNchwBf16Kernel;
      MLAS_CONV_DEPTHWISE_FLOAT_KERNEL* ConvDepthwiseBf16Kernel;
      MLAS_CONV_POINTWISE_FLOAT_KERNEL* ConvPointwiseBf16Kernel;
-diff -Nuarp onnxruntime-1.31.1.orig/onnxruntime/core/mlas/lib/platform.cpp onnxruntime-1.31.1/onnxruntime/core/mlas/lib/platform.cpp
---- onnxruntime-1.31.1.orig/onnxruntime/core/mlas/lib/platform.cpp
-+++ onnxruntime-1.31.1/onnxruntime/core/mlas/lib/platform.cpp
-@@ -771,7 +771,7 @@
+diff -Nuarp onnxruntime-1.32.0.orig/onnxruntime/core/mlas/lib/platform.cpp onnxruntime-1.32.0/onnxruntime/core/mlas/lib/platform.cpp
+--- onnxruntime-1.32.0.orig/onnxruntime/core/mlas/lib/platform.cpp
++++ onnxruntime-1.32.0/onnxruntime/core/mlas/lib/platform.cpp
+@@ -909,7 +909,7 @@ Return Value:
      this->ConvNchwcFloatKernel = MlasConvNchwcFloatKernelNeon;
      this->ConvDepthwiseFloatKernel = MlasConvDepthwiseFloatKernelNeon;
      this->ConvPointwiseFloatKernel = MlasConvPointwiseFloatKernelNeon;
@@ -84,7 +84,7 @@ diff -Nuarp onnxruntime-1.31.1.orig/onnxruntime/core/mlas/lib/platform.cpp onnxr
      this->ConvNchwBf16Kernel = MlasConvNchwBf16KernelNeon;
      this->ConvDepthwiseBf16Kernel = MlasConvDepthwiseBf16KernelNeon;
      this->ConvPointwiseBf16Kernel = MlasConvPointwiseBf16KernelNeon;
-@@ -909,7 +909,7 @@
+@@ -1047,7 +1047,7 @@ Return Value:
  
      const bool HasI8MMInstructions = MLAS_CPUIDINFO::GetCPUIDInfo().HasArmNeon_I8MM();
      if (HasI8MMInstructions) {
@@ -93,10 +93,10 @@ diff -Nuarp onnxruntime-1.31.1.orig/onnxruntime/core/mlas/lib/platform.cpp onnxr
          //
          // Hand-written GAS assembly (aarch64/Qgemm{S8S8KernelSmmla,
          // U8X8KernelUmmla}.S): GAS-only, because armasm64 cannot encode i8mm
-diff -Nuarp onnxruntime-1.31.1.orig/onnxruntime/core/mlas/lib/snchwc.cpp onnxruntime-1.31.1/onnxruntime/core/mlas/lib/snchwc.cpp
---- onnxruntime-1.31.1.orig/onnxruntime/core/mlas/lib/snchwc.cpp
-+++ onnxruntime-1.31.1/onnxruntime/core/mlas/lib/snchwc.cpp
-@@ -867,7 +867,7 @@
+diff -Nuarp onnxruntime-1.32.0.orig/onnxruntime/core/mlas/lib/snchwc.cpp onnxruntime-1.32.0/onnxruntime/core/mlas/lib/snchwc.cpp
+--- onnxruntime-1.32.0.orig/onnxruntime/core/mlas/lib/snchwc.cpp
++++ onnxruntime-1.32.0/onnxruntime/core/mlas/lib/snchwc.cpp
+@@ -1039,7 +1039,7 @@ struct MLAS_NCHWC_CONV_NCHW_ALGORITHM :
  
  #if defined(MLAS_TARGET_AMD64) || defined(MLAS_TARGET_LARCH64) || (defined(MLAS_TARGET_ARM64) && defined(MLAS_USE_ARM_NEON_NCHWC)) || (defined(MLAS_TARGET_RISCV64) && defined(MLAS_USE_RVV))
          MLAS_CONV_FLOAT_KERNEL* Kernel = GetMlasPlatform().ConvNchwFloatKernel;
@@ -105,7 +105,7 @@ diff -Nuarp onnxruntime-1.31.1.orig/onnxruntime/core/mlas/lib/snchwc.cpp onnxrun
          MLAS_CONV_FLOAT_KERNEL* const KernelFloat = GetMlasPlatform().ConvNchwFloatKernel;
          if (WorkBlock->UseBf16) {
              Kernel = GetMlasPlatform().ConvNchwBf16Kernel;
-@@ -892,7 +892,7 @@
+@@ -1064,7 +1064,7 @@ struct MLAS_NCHWC_CONV_NCHW_ALGORITHM :
                  &EffectiveKernelHeight);
  
              MLAS_CONV_FLOAT_KERNEL* KernelToUse = Kernel;
@@ -114,7 +114,7 @@ diff -Nuarp onnxruntime-1.31.1.orig/onnxruntime/core/mlas/lib/snchwc.cpp onnxrun
              if (WorkBlock->UseBf16 &&
                  EffectiveKernelHeight == 3 &&
                  KernelWidth == 3) {
-@@ -1012,7 +1012,7 @@
+@@ -1184,7 +1184,7 @@ struct MLAS_NCHWC_CONV_POINTWISE_ALGORIT
          // output positions at once and significantly reduces memory traffic.
          MLAS_CONV_POINTWISE_FLOAT_KERNEL* const KernelFast = MlasConvPointwiseFloatKernelNeonAsm;
  #endif
@@ -123,7 +123,7 @@ diff -Nuarp onnxruntime-1.31.1.orig/onnxruntime/core/mlas/lib/snchwc.cpp onnxrun
          if (WorkBlock->UseBf16) {
              Kernel = GetMlasPlatform().ConvPointwiseBf16Kernel;
          }
-@@ -1162,7 +1162,7 @@
+@@ -1334,7 +1334,7 @@ struct MLAS_NCHWC_CONV_DEPTHWISE_ALGORIT
  #if defined(MLAS_TARGET_ARM64) && defined(MLAS_USE_ARM_NEON_NCHWC) && !defined(_WIN32)
          MLAS_CONV_DEPTHWISE_FLOAT_KERNEL* const KernelFast = MlasConvDepthwiseFloatKernelNeonAsm;
  #endif
@@ -132,3 +132,15 @@ diff -Nuarp onnxruntime-1.31.1.orig/onnxruntime/core/mlas/lib/snchwc.cpp onnxrun
          if (WorkBlock->UseBf16) {
              Kernel = GetMlasPlatform().ConvDepthwiseBf16Kernel;
          }
+diff -Nuarp onnxruntime-1.32.0.orig/onnxruntime/core/providers/cpu/math/einsum_utils/einsum_auxiliary_ops.cc onnxruntime-1.32.0/onnxruntime/core/providers/cpu/math/einsum_utils/einsum_auxiliary_ops.cc
+--- onnxruntime-1.32.0.orig/onnxruntime/core/providers/cpu/math/einsum_utils/einsum_auxiliary_ops.cc
++++ onnxruntime-1.32.0/onnxruntime/core/providers/cpu/math/einsum_utils/einsum_auxiliary_ops.cc
+@@ -71,7 +71,7 @@ Status MatMul<BFloat16>(const BFloat16*
+                         size_t output_stride, size_t num_batches, size_t M, size_t K, size_t N,
+                         concurrency::ThreadPool* tp, [[maybe_unused]] const void* mlas_backend_config,
+                         void* /*einsum_cuda_assets*/) {
+-#if defined(__aarch64__) && defined(__linux__)
++#if defined(__aarch64__) && defined(__linux__) && defined(MLAS_SBGEMM_AVAILABLE)
+   if (M > 0 && N > 0 && K > 0 && num_batches > 0 && MlasBf16AccelerationSupported()) {
+     const size_t left_matrix_size = static_cast<size_t>(SafeInt<size_t>(M) * K);
+     const size_t right_matrix_size = static_cast<size_t>(SafeInt<size_t>(K) * N);

@@ -1,5 +1,5 @@
-diff -Nuarp pytorch-v2.15.0.orig/torch/csrc/api/include/torch/nativert/ModelRunnerHandle.h pytorch-v2.15.0/torch/csrc/api/include/torch/nativert/ModelRunnerHandle.h
---- pytorch-v2.15.0.orig/torch/csrc/api/include/torch/nativert/ModelRunnerHandle.h
+diff -Nuarp pytorch-v2.16.0.orig/torch/csrc/api/include/torch/nativert/ModelRunnerHandle.h pytorch-v2.16.0/torch/csrc/api/include/torch/nativert/ModelRunnerHandle.h
+--- pytorch-v2.16.0.orig/torch/csrc/api/include/torch/nativert/ModelRunnerHandle.h
 +++ /dev/null
 @@ -1,46 +0,0 @@
 -#pragma once
@@ -48,10 +48,10 @@ diff -Nuarp pytorch-v2.15.0.orig/torch/csrc/api/include/torch/nativert/ModelRunn
 -};
 -
 -} // namespace torch::nativert
-diff -Nuarp pytorch-v2.15.0.orig/torch/nativert/ModelRunner.cpp pytorch-v2.15.0/torch/nativert/ModelRunner.cpp
---- pytorch-v2.15.0.orig/torch/nativert/ModelRunner.cpp
-+++ pytorch-v2.15.0/torch/nativert/ModelRunner.cpp
-@@ -157,21 +157,4 @@
+diff -Nuarp pytorch-v2.16.0.orig/torch/nativert/ModelRunner.cpp pytorch-v2.16.0/torch/nativert/ModelRunner.cpp
+--- pytorch-v2.16.0.orig/torch/nativert/ModelRunner.cpp
++++ pytorch-v2.16.0/torch/nativert/ModelRunner.cpp
+@@ -158,21 +158,4 @@ uint64_t ModelRunner::numOutputs() const
    return executor_->graphSignature().userOutputs().size();
  }
  
@@ -73,9 +73,9 @@ diff -Nuarp pytorch-v2.15.0.orig/torch/nativert/ModelRunner.cpp pytorch-v2.15.0/
 -}
 -
  } // namespace torch::nativert
-diff -Nuarp pytorch-v2.15.0.orig/torch/nativert/ModelRunner.h pytorch-v2.15.0/torch/nativert/ModelRunner.h
---- pytorch-v2.15.0.orig/torch/nativert/ModelRunner.h
-+++ pytorch-v2.15.0/torch/nativert/ModelRunner.h
+diff -Nuarp pytorch-v2.16.0.orig/torch/nativert/ModelRunner.h pytorch-v2.16.0/torch/nativert/ModelRunner.h
+--- pytorch-v2.16.0.orig/torch/nativert/ModelRunner.h
++++ pytorch-v2.16.0/torch/nativert/ModelRunner.h
 @@ -4,7 +4,6 @@
  
  #include <c10/macros/Export.h>
